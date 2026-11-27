@@ -195,7 +195,8 @@ refolosește stack-ul.
 
 **3. `frontend-next/src/config/site.ts` — identitate & fallback-uri SEO.** Un singur fișier bine
 comentat cu valorile care nu sunt nici secrete, nici conținut de zi cu zi: coordonatele GPS
-(folosite la JSON-LD și la ora apusului/începutul Sabatului), adresa poștală structurată, anul
+(folosite la JSON-LD și la ora apusului/începutul Sabatului), fusul orar al bisericii (`timeZone`, în care
+apar ora apusului și următorul program, oricare ar fi fusul serverului), adresa poștală structurată, anul
 înființării, cuvinte-cheie SEO, linkurile denominaționale din footer, sloganul. Sunt folosite ca
 rezervă (fallback) când câmpul corespunzător din CMS e gol. Tot aici, `dailyThoughts` pornește
 sau oprește gândul zilei preluat de la Sola Scriptura.

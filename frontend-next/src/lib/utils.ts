@@ -35,11 +35,31 @@ export const getDayName = (dayNumber: number): string => {
   return days[dayNumber] ?? 'Sambata';
 };
 
+/**
+ * Current wall-clock time at the church (site.timeZone), encoded as a UTC timestamp.
+ * Read it only with getUTC* / setUTC* or format it with timeZone 'UTC'.
+ */
+export const churchWallClock = (date: Date = new Date()): Date => {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: site.timeZone,
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+    hourCycle: 'h23',
+  }).formatToParts(date);
+  const get = (type: Intl.DateTimeFormatPartTypes): number => Number(parts.find((p) => p.type === type)?.value);
+  return new Date(Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute')));
+};
+
 // Data următoarei zile date (ex. pentru 6 = următoarea vineri). Sâmbăta se tratează ca vineri.
+// Returned at 12:00 UTC of that calendar day at the church, so the weekday reads the same in any zone.
 export const getNextDate = (dayOfWeek: number): Date => {
-  const date = new Date();
-  if (date.getDay() === 6) date.setDate(date.getDate() - 1);
-  date.setDate(date.getDate() + ((dayOfWeek + 6 - date.getDay()) % 7));
+  const now = churchWallClock();
+  const date = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 12));
+  if (date.getUTCDay() === 6) date.setUTCDate(date.getUTCDate() - 1);
+  date.setUTCDate(date.getUTCDate() + ((dayOfWeek + 6 - date.getUTCDay()) % 7));
   return date;
 };
 
@@ -47,8 +67,12 @@ export const getNextDate = (dayOfWeek: number): Date => {
 export const getSunsetForDay = (date: Date): string => {
   const sunset = SunCalc.getTimes(date, site.geo.lat, site.geo.lng).sunset;
   if (!sunset || Number.isNaN(sunset.getTime())) return '';
-  const m = sunset.getMinutes();
-  return `${sunset.getHours()}:${m < 10 ? '0' : ''}${m}`;
+  return new Intl.DateTimeFormat('ro-RO', {
+    timeZone: site.timeZone,
+    hour: 'numeric',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(sunset);
 };
 
 export const getFormattedPeriod = (start: string | Date, end: string | Date, locale: Locale = 'ro'): string => {

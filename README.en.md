@@ -194,7 +194,8 @@ from the panel. This is where a reusing church spends most of its time.
 
 **3. `frontend-next/src/config/site.ts` — identity & SEO fallbacks.** One well-commented file
 holding the values that are neither secret nor day-to-day content: GPS coordinates (used for
-JSON-LD and the sunset/Sabbath time), structured postal address, founding year, SEO keywords,
+JSON-LD and the sunset/Sabbath time), the church time zone (`timeZone`, used for the sunset time and
+the next program whatever zone the server runs in), structured postal address, founding year, SEO keywords,
 denominational footer links, slogan. These are the fallbacks used when the matching CMS field
 is empty. Here too, `dailyThoughts` switches today's thought from Sola Scriptura on or off.
 
