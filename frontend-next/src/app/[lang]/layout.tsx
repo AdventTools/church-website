@@ -11,6 +11,7 @@ import { getChurchInfo, getStyle, getUnderConstruction, getContact, getPrograms 
 import { SITE_URL, SITE_NAME, DEFAULT_DESCRIPTION, absoluteUrl, DEFAULT_OG_IMAGE, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT } from '@/lib/seo';
 import { churchJsonLd, websiteJsonLd } from '@/lib/jsonld';
 import { site } from '@/config/site';
+import { churchWallClock } from '@/lib/utils';
 import { t, HTML_LANG, OG_LOCALE, isLocale, localePath, INTL_TAG } from '@/lib/i18n';
 import type { Locale } from '@/lib/types';
 
@@ -98,19 +99,20 @@ export default async function RootLayout({
     Vineri: 5,
     Sambata: 6,
   };
-  const now = new Date();
+  // Program times are the church's local time: compare them against its wall clock, not the server's zone.
+  const now = churchWallClock();
   let next: { date: Date; name: string; time: string } | null = null;
   for (const p of programs) {
     const dn = DAY_NUM[p.day];
     if (dn === undefined || !/^\d{1,2}:\d{2}$/.test(p.time ?? '')) continue;
     const [h, m] = p.time.split(':').map(Number);
     const cand = new Date(now);
-    cand.setDate(now.getDate() + ((dn - now.getDay() + 7) % 7));
-    cand.setHours(h, m, 0, 0);
-    if (cand.getTime() <= now.getTime()) cand.setDate(cand.getDate() + 7);
+    cand.setUTCDate(now.getUTCDate() + ((dn - now.getUTCDay() + 7) % 7));
+    cand.setUTCHours(h, m, 0, 0);
+    if (cand.getTime() <= now.getTime()) cand.setUTCDate(cand.getUTCDate() + 7);
     if (!next || cand < next.date) next = { date: cand, name: p.name, time: p.time };
   }
-  const nextLabel = next ? next.date.toLocaleDateString(INTL_TAG[locale], { weekday: 'long' }) : '';
+  const nextLabel = next ? next.date.toLocaleDateString(INTL_TAG[locale], { weekday: 'long', timeZone: 'UTC' }) : '';
   const utility = {
     serviceLine: next ? `${dict.header.nextProgram} ${nextLabel} ${next.time} · ${next.name}` : undefined,
     phone: contact?.phone,

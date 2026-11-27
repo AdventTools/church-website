@@ -2,6 +2,9 @@
 
 > Scris în română.
 
+## 2026-11-27
+- fix(schedule): **ora apusului apărea cu 2 ore mai devreme** (14:41 în loc de 16:41) pe servere puse pe UTC: se scria în fusul serverului. Acum apusul, ziua de vineri și „Următorul program” din bara de sus se calculează în fusul bisericii, `timeZone` nou în `site.ts` (`Europe/Bucharest`).
+
 ## 2026-11-08
 - fix(date): în panoul Strapi datele apar cu ziua înaintea lunii (limba `en-GB`, aceleași texte în engleză), inclusiv în calendarele de alegere a datei; în datele structurate, „Gândul zilei” are data în format românesc. `follow-redirects` 1.16.2 (GHSA-mrwp-f3q8-3g9p); zod 3 rămâne doar în `koa-body` și `koa-session`, unde validează setările de la pornire, nu date de la vizitatori.
 - fix(cms): la înregistrarea unui coleg invitat, bifa de noutăți a firmei Strapi ducea la chestionarul „What type of work do you do?”, iar emailul și prenumele plecau la `analytics.strapi.io`, chiar și la „Skip”. Bifa e ascunsă, așa că omul ajunge direct în panou; verificat printr-o înregistrare reală pe un cont local de test.

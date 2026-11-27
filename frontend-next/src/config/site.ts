@@ -41,6 +41,10 @@ export const site = {
   // GPS coordinates — JSON-LD GeoCoordinates + sunset time (Sabbath start).
   geo: { lat: 46.766337, lng: 23.577768 },
 
+  // IANA time zone of the church. Sunset and the next program are shown in this zone,
+  // whatever zone the server runs in (production servers are often on UTC).
+  timeZone: 'Europe/Bucharest',
+
   // Structured address (schema.org PostalAddress).
   address: {
     street: 'Strada Moților 47',
