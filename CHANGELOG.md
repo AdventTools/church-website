@@ -2,6 +2,9 @@
 
 > Scris în română.
 
+## 2026-12-06
+- chore(deps): **vulnerabilități din dependințe reparate**: Strapi 5.65.0, Next 16.5.0, ESLint 10.16; forțate în `resolutions` cross-spawn 7.1.2 (GHSA-ghv9-86vm-4v8m, critică), dompurify 3.5 (GHSA-hrxw-jjj6-2g2j), ws 8.23 (GHSA-37g9-w4hg-h9qr), tar 8.1 (GHSA-mpg7-vg3p-wc3m și altele; folosit doar la export/import și Strapi Cloud) și minimatch 11.0.10 în `@strapi/cloud-cli`. `npm audit` în front end: 0. Rămân în CMS react-router 6 (GHSA-x8j4-g9rr-8j87, reparat doar în 7, iar Strapi 5.65 cere tot 6; atinge doar panoul, pentru utilizatori autentificați) și zod 3 în `koa-body`/`koa-session`.
+
 ## 2026-11-27
 - fix(schedule): **ora apusului apărea cu 2 ore mai devreme** (14:41 în loc de 16:41) pe servere puse pe UTC: se scria în fusul serverului. Acum apusul, ziua de vineri și „Următorul program” din bara de sus se calculează în fusul bisericii, `timeZone` nou în `site.ts` (`Europe/Bucharest`).
 
