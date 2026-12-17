@@ -2,6 +2,9 @@
 
 > Scris în română.
 
+## 2026-12-17
+- chore(deps): **Strapi 5.67.0**, care aduce vite 6.4.6 și închide vulnerabilitatea critică a serverului de dezvoltare (GHSA-p4f5-76q4-ffq7); mysql2 3.27, nodemailer 10.6, styled-components 6.7. Front end: Next 16.5.3, lucide-react 1.94, ioredis 6.2, sass 1.109 (sass 2 nu e încă acceptat de Next), semver 6.3.2 forțat prin `overrides`; `npm audit`: 0. Rămân în CMS, ca înainte: tar 7, react-router 6 și zod 3, din aceleași motive.
+
 ## 2026-12-06
 - chore(deps): **vulnerabilități din dependințe reparate**: Strapi 5.65.0, Next 16.5.0, ESLint 10.16; forțate în `resolutions` cross-spawn 7.1.2 (GHSA-ghv9-86vm-4v8m, critică), dompurify 3.5 (GHSA-hrxw-jjj6-2g2j), ws 8.23 (GHSA-37g9-w4hg-h9qr), tar 7.5.24 (GHSA-ph3c-p786-j4rp) și minimatch 11.0.10 în `@strapi/cloud-cli`. `npm audit` în front end: 0. Rămân în CMS tar 7 (GHSA-mpg7-vg3p-wc3m și altele, reparate doar în tar 8, cu care `strapi import` nu mai citește arhivele de export; tar e folosit doar de comenzile `strapi import/export/transfer` și Strapi Cloud, nu de site), react-router 6 (GHSA-x8j4-g9rr-8j87, reparat doar în 7, iar Strapi 5.65 cere tot 6; atinge doar panoul, pentru utilizatori autentificați) și zod 3 în `koa-body`/`koa-session`.
 
