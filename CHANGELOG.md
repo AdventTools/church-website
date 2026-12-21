@@ -2,6 +2,9 @@
 
 > Scris în română.
 
+## 2026-12-22
+- fix(deps): **tar 8.1.5 în CMS** (GHSA-mpg7-vg3p-wc3m și celelalte din tar 7): Strapi 5.67 îl cere chiar el, așa că forțarea pe 7.5 din `resolutions` a ieșit; `strapi export` + `strapi import` verificate pe o bază de test, toate tabelele de conținut identice. În limitele permise: terser 5.51.4, fast-uri, hono, semver. Rămân react-router 6 și zod 3, cerute de Strapi 5.67 și `koa-session` 7.0.2 (ultimele versiuni): primul doar în panou, al doilea verifică setările de la pornire, nu date de la vizitatori.
+
 ## 2026-12-17
 - chore(deps): **Strapi 5.67.0**, care aduce vite 6.4.6 și închide vulnerabilitatea critică a serverului de dezvoltare (GHSA-p4f5-76q4-ffq7); mysql2 3.27, nodemailer 10.6, styled-components 6.7. Front end: Next 16.5.3, lucide-react 1.94, ioredis 6.2, sass 1.109 (sass 2 nu e încă acceptat de Next), semver 6.3.2 forțat prin `overrides`; `npm audit`: 0. Rămân în CMS, ca înainte: tar 7, react-router 6 și zod 3, din aceleași motive.
 
