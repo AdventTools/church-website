@@ -48,9 +48,11 @@ export async function generateMetadata({ params, searchParams }: { params: Param
   const locale: Locale = isLocale(lang) ? lang : 'ro';
   const d = t(locale).devotionals;
   const page = toPage((await searchParams).page);
-  const { pageCount } = await getPaginatedDevotionals(page, locale);
+  const { devotionals, pageCount } = await getPaginatedDevotionals(page, locale);
   return pageMetadata({
     locale,
+    // Fără devoționale și fără flux (care e doar în română) pagina e goală: nu se indexează.
+    noindex: devotionals.length === 0 && !(locale === 'ro' && site.dailyThoughts),
     title: page > 1 ? `${d.title} — ${d.page(page, pageCount)}` : d.title,
     description: describe(locale, page, pageCount),
     path: page > 1 ? `${BASE}?page=${page}` : BASE,

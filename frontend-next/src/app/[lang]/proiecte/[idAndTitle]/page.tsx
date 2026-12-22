@@ -56,11 +56,10 @@ export async function generateMetadata({
   if (!project) {
     return { title: locale === 'en' ? 'Project' : 'Proiect', robots: { index: false, follow: false } };
   }
-  const description = (project.summary || project.content || '').replace(/\s+/g, ' ').trim().slice(0, 160);
   return pageMetadata({
     locale,
     title: project.title,
-    description,
+    description: project.summary || project.content || '',
     path: `/proiecte/${detailSeg(project)}`,
     image: project.coverLarge || project.coverSmall,
     type: 'article',

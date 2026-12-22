@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { getAllEvents, getAllProjects, getAllArticles, getAlbums, getVideos, getDevotionals, getDonation } from '@/lib/strapi';
+import { getAllEvents, getAllProjects, getAllArticles, getAlbums, getGallery, getVideos, getDevotionals, getDonation } from '@/lib/strapi';
 import { getLatestVideos } from '@/lib/youtube';
 import { todayInRomania } from '@/lib/solascriptura';
 import { detailSeg } from '@/lib/utils';
@@ -13,7 +13,7 @@ const PATHS = ['', '/despre', '/ce-credem', '/prima-vizita', '/proiecte', '/blog
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages: MetadataRoute.Sitemap = PATHS.flatMap((p) => {
-    const roUrl = `${SITE_URL}${p}`;
+    const roUrl = `${SITE_URL}${p || '/'}`;
     const enUrl = `${SITE_URL}/en${p}`;
     const languages = { ro: roUrl, en: enUrl };
     const priority = p === '' ? 1 : p === '/prima-vizita' ? 0.8 : 0.7;
@@ -99,14 +99,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   // Paginile galeriei intră doar când au conținut; goale, ar fi soft-404 („încă nu e nimic").
-  const [albums, videos, channel] = await Promise.all([getAlbums('ro'), getVideos('ro'), getLatestVideos(1)]);
+  const [albums, legacy, videos, channel] = await Promise.all([getAlbums('ro'), getGallery('ro'), getVideos('ro'), getLatestVideos(1)]);
+  // Fără albume, galeria veche ține locul lor pe pagina de poze (vezi galerie/foto).
+  const hasPhotos = albums.length > 0 || legacy.images.length > 0;
   const latest = (dates: string[]) => {
     const d = dates.filter(Boolean).sort().pop();
     return d ? new Date(d) : undefined;
   };
   const galleryHubs: [string, boolean, Date | undefined][] = [
-    ['/galerie', albums.length > 0 || videos.length > 0 || channel.length > 0, latest([...albums.map((a) => a.date), ...videos.map((v) => v.date)])],
-    ['/galerie/foto', albums.length > 0, latest(albums.map((a) => a.date))],
+    ['/galerie', hasPhotos || videos.length > 0 || channel.length > 0, latest([...albums.map((a) => a.date), ...videos.map((v) => v.date)])],
+    ['/galerie/foto', hasPhotos, latest(albums.map((a) => a.date))],
     ['/galerie/video', videos.length > 0 || channel.length > 0, latest(videos.map((v) => v.date))],
   ];
   const galleryPages: MetadataRoute.Sitemap = galleryHubs

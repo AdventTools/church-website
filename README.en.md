@@ -26,7 +26,8 @@ config file to rebrand.
   program/schedule, contact info, brand colors, SMTP — all Strapi single/collection types.
 - **SEO & AEO first** — rich JSON-LD (`Church`/`PlaceOfWorship`, `WebSite`, `Event`,
   `VideoObject`, `FAQPage`, `BreadcrumbList`), canonical + hreflang per page, `sitemap.xml`,
-  `robots.txt`, Speakable, Open Graph/Twitter.
+  `robots.txt`, Speakable, Open Graph/Twitter, plus `llms.txt`, a summary for AI assistants built
+  from the CMS content (schedule, FAQ, projects, articles).
 - **Events** — upcoming vs. archive, clean slug URLs with 301 redirects for old links,
   reusable **event templates** (apply a template to pre-fill a new event), per-day duplicate
   warnings, and granular editor roles (per-project + own-events collaborators).

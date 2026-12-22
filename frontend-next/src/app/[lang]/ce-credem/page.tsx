@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return pageMetadata({
     locale,
     title: beliefs?.title || (locale === 'en' ? 'What we believe' : 'Ce credem'),
-    description: beliefs?.intro?.slice(0, 160) || META[locale],
+    description: beliefs?.intro || META[locale],
     path: '/ce-credem',
   });
 }

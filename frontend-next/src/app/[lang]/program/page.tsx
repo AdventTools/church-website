@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import PageHeader from '@/components/PageHeader';
 import Section from '@/components/Section';
 import ProgramDay from '@/components/ProgramDay';
 import JsonLd from '@/components/JsonLd';
 import { getPrograms, getBackgroundImages } from '@/lib/strapi';
-import { pageMetadata } from '@/lib/seo';
+import { pageMetadata, LOCALITY, STREET } from '@/lib/seo';
+import { meetingDays } from '@/lib/utils';
 import { breadcrumbJsonLd, webPageJsonLd, recurringServicesJsonLd } from '@/lib/jsonld';
 import { t, localePath, isLocale } from '@/lib/i18n';
 import type { Locale } from '@/lib/types';
@@ -28,12 +30,13 @@ export default async function ProgramPage({ params }: { params: Promise<{ lang: 
   const dict = t(locale);
 
   const [programs, bg] = await Promise.all([getPrograms(locale), getBackgroundImages()]);
+  const days = meetingDays(programs, locale);
 
   return (
     <>
       <JsonLd
         data={[
-          webPageJsonLd({ type: 'WebPage', name: dict.schedule.title, path: localePath(locale, '/program'), description: dict.schedule.meta, locale }),
+          webPageJsonLd({ type: 'WebPage', name: dict.schedule.title, path: localePath(locale, '/program'), description: dict.schedule.meta, locale, speakable: true }),
           breadcrumbJsonLd([
             { name: dict.nav.home, path: localePath(locale, '/') },
             { name: dict.schedule.title, path: localePath(locale, '/program') },
@@ -43,6 +46,12 @@ export default async function ProgramPage({ params }: { params: Promise<{ lang: 
       />
       <PageHeader title={dict.schedule.title} image={bg.program || bg.home} />
       <Section>
+        {days && (
+          <p className={`${styles.lead} speakable`}>
+            {dict.schedule.lead(days, `${STREET}, ${LOCALITY}`)}{' '}
+            <Link href={localePath(locale, '/prima-vizita')}>{dict.schedule.firstVisit}</Link>
+          </p>
+        )}
         {programs.length > 0 ? (
           <div className={styles.days}>
             {WEEK_ORDER.map((d) => (

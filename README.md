@@ -26,7 +26,8 @@ singur fișier de configurare pentru rebranding.
   program, date de contact, culori de brand, SMTP — toate ca tipuri de conținut Strapi.
 - **SEO & AEO în prim-plan** — JSON-LD bogat (`Church`/`PlaceOfWorship`, `WebSite`, `Event`,
   `VideoObject`, `FAQPage`, `BreadcrumbList`), canonical + hreflang pe fiecare pagină,
-  `sitemap.xml`, `robots.txt`, Speakable, Open Graph/Twitter.
+  `sitemap.xml`, `robots.txt`, Speakable, Open Graph/Twitter, plus `llms.txt`, un rezumat pentru
+  asistenții AI alcătuit din conținutul din CMS (program, întrebări frecvente, proiecte, articole).
 - **Evenimente** — viitoare vs. arhivă, URL-uri curate cu slug și redirect 301 de pe linkurile
   vechi, **șabloane de evenimente** refolosibile (aplici un șablon și precompletezi un eveniment),
   avertisment de duplicat în aceeași zi și roluri de editor granulare (colaboratori per proiect +

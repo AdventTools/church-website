@@ -3,7 +3,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
+import ArticleCard from '@/components/ArticleCard';
 import JsonLd from '@/components/JsonLd';
+import Section from '@/components/Section';
 import Markdown from '@/components/Markdown';
 import { getArticleBySlug, getArticleByOldSlug, getArticle, getAllArticles } from '@/lib/strapi';
 import { detailSeg, legacyId, formatToLocalDate } from '@/lib/utils';
@@ -54,11 +56,10 @@ export async function generateMetadata({
   if (!article) {
     return { title: locale === 'en' ? 'Article' : 'Articol', robots: { index: false, follow: false } };
   }
-  const description = (article.excerpt || article.content || '').replace(/[#*_>`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 160);
   return pageMetadata({
     locale,
     title: article.title,
-    description,
+    description: article.excerpt || article.content || '',
     path: `/blog/${detailSeg(article)}`,
     image: article.coverLarge || article.coverSmall,
     type: 'article',
@@ -75,6 +76,7 @@ export default async function ArticleDetail({ params }: { params: Promise<{ lang
   if (redirectTo) permanentRedirect(localePath(locale, redirectTo));
 
   const seg = detailSeg(article);
+  const others = (await getAllArticles(locale)).filter((a) => detailSeg(a) !== seg).slice(0, 3);
   const cover = article.coverLarge || article.coverSmall;
   const backText = locale === 'en' ? 'Back to blog' : 'Înapoi la blog';
   const description = (article.excerpt || article.content).replace(/[#*_>`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 300);
@@ -143,6 +145,16 @@ export default async function ArticleDetail({ params }: { params: Promise<{ lang
       <article className={`container ${styles.article}`}>
         <Markdown>{article.content}</Markdown>
       </article>
+
+      {others.length > 0 && (
+        <Section title={dict.blog.others} className="section--surface">
+          <div className={styles.others}>
+            {others.map((a) => (
+              <ArticleCard key={a.id} article={a} locale={locale} />
+            ))}
+          </div>
+        </Section>
+      )}
     </>
   );
 }

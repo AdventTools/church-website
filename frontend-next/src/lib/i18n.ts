@@ -45,7 +45,7 @@ type Dict = {
     page: (n: number, total: number) => string;
   };
   projects: { title: string; meta: string; learnMore: string; visitSite: string; intro: string };
-  blog: { title: string; meta: string; readMore: string; by: string; empty: string; intro: string };
+  blog: { title: string; meta: string; readMore: string; by: string; empty: string; intro: string; others: string };
   header: {
     live: string;
     liveNow: string;
@@ -119,8 +119,8 @@ type Dict = {
     albumMeta: (title: string, count: string, date: string) => string;
     count: { albums: (n: number) => string; photos: (n: number) => string; videos: (n: number) => string };
   };
-  schedule: { title: string; empty: string; sunset: string; meta: string };
-  events: { title: string; upcoming: string; past: string; empty: string; readMore: string; meta: string; showMore: string; showLess: string; upcomingIntro: string; pastIntro: string };
+  schedule: { title: string; empty: string; sunset: string; meta: string; lead: (days: string, address: string) => string; firstVisit: string };
+  events: { title: string; upcoming: string; past: string; others: string; empty: string; readMore: string; meta: string; showMore: string; showLess: string; upcomingIntro: string; pastIntro: string };
   contact: {
     title: string;
     details: string;
@@ -216,6 +216,7 @@ const DICT: Record<Locale, Dict> = {
     },
     blog: {
       title: 'Blog',
+      others: 'Alte articole',
       meta: 'Blogul Bisericii Adventiste „Speranța” din Cluj-Napoca — gânduri din Cuvânt, vești din viața comunității și încurajări pentru fiecare zi.',
       readMore: 'Citește articolul',
       by: 'de',
@@ -266,7 +267,7 @@ const DICT: Record<Locale, Dict> = {
       title: 'Galerie',
       subtitle: 'Din viața comunității',
       intro: 'Momente din viața bisericii: servicii, botezuri, concerte, tabere și zilele obișnuite care ne adună.',
-      meta: 'Galeria foto și video a bisericii — albume pe teme și filme din viața comunității.',
+      meta: 'Galeria foto și video a Bisericii Adventiste „Speranța” din Cluj-Napoca — albume pe teme și filme din viața comunității.',
       photos: 'Fotografii',
       videos: 'Video',
       photosCta: 'Vezi albumele',
@@ -277,7 +278,7 @@ const DICT: Record<Locale, Dict> = {
       empty: 'Primele albume și filme apar aici în curând.',
       photosMeta: 'Albumele foto ale bisericii, pe teme: servicii, botezuri, concerte, tabere și alte momente din viața comunității.',
       photosIntro: 'Albumele bisericii, pe teme. Fiecare album are pozele lui, de la cel mai nou.',
-      videosMeta: 'Filme din viața bisericii: concerte, botezuri, mărturii și momente din comunitate.',
+      videosMeta: 'Filme din viața Bisericii Adventiste „Speranța” din Cluj-Napoca: concerte, botezuri, mărturii și momente din comunitate.',
       videosIntro: 'Filme alese din viața bisericii.',
       featured: 'Recomandat',
       newest: 'cel mai nou:',
@@ -299,9 +300,10 @@ const DICT: Record<Locale, Dict> = {
         videos: (n) => (n === 1 ? '1 film' : n % 100 >= 20 || n % 100 === 0 ? `${n} de filme` : `${n} filme`),
       },
     },
-    schedule: { title: 'Program', empty: 'Programul va fi disponibil în curând.', sunset: 'Apusul soarelui — ora', meta: 'Programul serviciilor și întâlnirilor Bisericii Adventiste „Speranța” Cluj-Napoca. Serviciul divin are loc sâmbăta, pe Strada Moților 47.' },
+    schedule: { title: 'Program', empty: 'Programul va fi disponibil în curând.', sunset: 'Apusul soarelui — ora', meta: 'Programul serviciilor și întâlnirilor Bisericii Adventiste „Speranța” Cluj-Napoca. Serviciul divin are loc sâmbăta, pe Strada Moților 47.', lead: (days, address) => `Ne întâlnim ${days}, la adresa ${address}.`, firstVisit: 'Vii prima dată? Iată la ce să te aștepți.' },
     events: {
       title: 'Evenimente',
+      others: 'Alte evenimente',
       upcoming: 'Evenimente viitoare',
       past: 'Evenimente trecute',
       empty: 'Momentan nu sunt evenimente programate. Revino în curând!',
@@ -338,11 +340,11 @@ const DICT: Record<Locale, Dict> = {
       closingTitle: 'Ne bucurăm să te cunoaștem',
       ctaContact: 'Scrie-ne un mesaj',
       ctaSchedule: 'Vezi programul complet',
-      meta: 'Vii prima dată la Biserica Adventistă „Speranța” din Cluj-Napoca? Află la ce oră încep serviciile de sâmbătă, unde parchezi, cum te îmbraci, unde stau copiii și la ce să te aștepți.',
+      meta: 'Vii prima dată la Biserica Adventistă „Speranța” din Cluj-Napoca? La ce oră încep serviciile, unde parchezi, cum te îmbraci, unde stau copiii.',
     },
     donations: {
       title: 'Donații',
-      meta: (church) => `Cum poți dona pentru ${church} prin transfer bancar: beneficiarul, IBAN-ul și detaliile de plată, gata de copiat în aplicația băncii.`,
+      meta: (church) => `Donează prin transfer bancar pentru ${church}: beneficiar, IBAN și detalii de plată, gata de copiat.`,
       lead: (church) =>
         `Aici găsești datele pentru o donație prin transfer bancar către ${church}. Atinge „Copiază” la fiecare câmp și lipește-l în aplicația băncii tale.`,
       beneficiary: 'Beneficiar',
@@ -430,6 +432,7 @@ const DICT: Record<Locale, Dict> = {
     },
     blog: {
       title: 'Blog',
+      others: 'More articles',
       meta: 'The blog of the Speranța Seventh-day Adventist Church in Cluj-Napoca — thoughts from Scripture, news from the life of our community, and encouragement for every day.',
       readMore: 'Read the article',
       by: 'by',
@@ -513,9 +516,10 @@ const DICT: Record<Locale, Dict> = {
         videos: (n) => (n === 1 ? '1 video' : `${n} videos`),
       },
     },
-    schedule: { title: 'Schedule', empty: 'The schedule will be available soon.', sunset: 'Sunset —', meta: 'The schedule of services and gatherings of the Speranța Seventh-day Adventist Church in Cluj-Napoca. Divine Service is held on Saturdays, at Moților Street 47.' },
+    schedule: { title: 'Schedule', empty: 'The schedule will be available soon.', sunset: 'Sunset —', meta: 'The schedule of services and gatherings of the Speranța Seventh-day Adventist Church in Cluj-Napoca. Divine Service is held on Saturdays, at Moților Street 47.', lead: (days, address) => `We meet on ${days}, at ${address}.`, firstVisit: 'First time here? See what to expect.' },
     events: {
       title: 'Events',
+      others: 'Other events',
       upcoming: 'Upcoming events',
       past: 'Past events',
       empty: 'There are no events scheduled right now. Check back soon!',
@@ -552,11 +556,11 @@ const DICT: Record<Locale, Dict> = {
       closingTitle: 'We look forward to meeting you',
       ctaContact: 'Write us a message',
       ctaSchedule: 'See the full schedule',
-      meta: 'Visiting the Speranța Seventh-day Adventist Church in Cluj-Napoca for the first time? Find out when Saturday services start, where to park, what to wear, where the children go, and what to expect.',
+      meta: 'First time at the Speranța Adventist Church in Cluj-Napoca? When services start, where to park, what to wear and where the children go.',
     },
     donations: {
       title: 'Donate',
-      meta: (church) => `How to give to ${church} by bank transfer: the beneficiary, IBAN and payment details, ready to copy into your banking app.`,
+      meta: (church) => `Give to ${church} by bank transfer: beneficiary, IBAN and payment details, ready to copy.`,
       lead: (church) =>
         `Here are the details for giving to ${church} by bank transfer. Tap “Copy” next to each field and paste it into your banking app.`,
       beneficiary: 'Beneficiary',

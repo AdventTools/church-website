@@ -8,7 +8,7 @@ import Footer from '@/components/Footer';
 import AnalyticsConsent from '@/components/AnalyticsConsent';
 import JsonLd from '@/components/JsonLd';
 import { getChurchInfo, getStyle, getUnderConstruction, getContact, getPrograms } from '@/lib/strapi';
-import { SITE_URL, SITE_NAME, DEFAULT_DESCRIPTION, absoluteUrl, DEFAULT_OG_IMAGE, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT } from '@/lib/seo';
+import { SITE_URL, SITE_NAME, DEFAULT_DESCRIPTION, absoluteUrl, metaDescription, DEFAULT_OG_IMAGE, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT } from '@/lib/seo';
 import { churchJsonLd, websiteJsonLd } from '@/lib/jsonld';
 import { site } from '@/config/site';
 import { churchWallClock } from '@/lib/utils';
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const locale: Locale = isLocale(lang) ? lang : 'ro';
   const [info, underConstruction] = await Promise.all([getChurchInfo(locale), getUnderConstruction()]);
   const title = info?.tabTitle || info?.churchName || SITE_NAME;
-  const description = info?.description || DEFAULT_DESCRIPTION;
+  const description = metaDescription(info?.description || DEFAULT_DESCRIPTION);
   const ogImage = absoluteUrl(DEFAULT_OG_IMAGE);
   const home = localePath(locale, '/');
   return {

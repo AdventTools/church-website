@@ -16,14 +16,14 @@
     "@strapi/provider-email-nodemailer": "5.67.0",
     "@strapi/strapi": "5.67.0",
     "mysql2": "^3.27.0",
-    "nodemailer": "^10.6.7",
+    "nodemailer": "^10.6.11",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.30.6",
     "styled-components": "^6.7.0"
   },
   "resolutions": {
-    "**/@strapi/provider-email-*/nodemailer": "^10.2.1",
+    "**/@strapi/provider-email-*/nodemailer": "^10.6.11",
     "markdown-it": "^14.3.3",
     "**/dompurify": "^3.5.0",
     "**/@strapi/*/zod": "^4.6.7",

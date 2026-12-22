@@ -1,8 +1,9 @@
 import type { ChurchInfo, Contact, Program, ChurchEvent, PhotoAlbum, GalleryVideo } from './types';
-import { SITE_URL, SITE_NAME, DEFAULT_DESCRIPTION, GEO, STREET, LOCALITY, absoluteUrl, DEFAULT_OG_IMAGE, LOGO_IMAGE } from './seo';
+import { SITE_URL, SITE_NAME, DEFAULT_DESCRIPTION, GEO, STREET, LOCALITY, absoluteUrl, eventSummary, DEFAULT_OG_IMAGE, LOGO_IMAGE } from './seo';
 import { site, siteSlogan } from '@/config/site';
 import { SOURCE_NAME, SOURCE_URL, type DailyThought } from './solascriptura';
-import { formatToLocalDate } from './utils';
+import { detailSeg, formatToLocalDate, nextOccurrence } from './utils';
+import { localePath } from './i18n';
 
 const clean = (s: string) => (s || '').replace(/\s+/g, ' ').trim();
 
@@ -133,6 +134,8 @@ export function recurringServicesJsonLd(programs: Program[], locale: 'ro' | 'en'
       item: {
         '@type': 'Event',
         name: p.name,
+        // Google cere o dată de început: următoarea întâlnire din orar.
+        startDate: nextOccurrence(p.day, p.time),
         eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
         eventStatus: 'https://schema.org/EventScheduled',
         eventSchedule: {
@@ -175,7 +178,7 @@ export function faqJsonLd(qa: { q: string; a: string }[]) {
   };
 }
 
-export function eventJsonLd(event: ChurchEvent) {
+export function eventJsonLd(event: ChurchEvent, locale: 'ro' | 'en' = 'ro') {
   const cover = event.largeImg || event.smallImg;
   // Locația reală a evenimentului (ex. o sală externă); dacă lipsește, e la biserică.
   const place = event.locationName
@@ -196,7 +199,9 @@ export function eventJsonLd(event: ChurchEvent) {
     endDate: event.endDate,
     eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-    description: clean(event.intro || event.content).slice(0, 500),
+    description: clean(eventSummary(event, locale)).slice(0, 500),
+    url: absoluteUrl(localePath(locale, `/evenimente/${detailSeg(event)}`)),
+    inLanguage: locale === 'en' ? 'en-GB' : 'ro-RO',
     ...(cover ? { image: [absoluteUrl(cover)] } : {}),
     location: place,
     organizer: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },

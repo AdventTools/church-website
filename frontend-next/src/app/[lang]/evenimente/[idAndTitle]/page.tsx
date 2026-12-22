@@ -4,10 +4,12 @@ import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { ArrowLeft, Images, MapPin } from 'lucide-react';
 import { FacebookIcon } from '@/components/BrandIcons';
+import EventCard from '@/components/EventCard';
 import JsonLd from '@/components/JsonLd';
-import { getEventBySlug, getEventByOldSlug, getEvent, getAllEvents, getAlbumsForEvent } from '@/lib/strapi';
-import { getFormattedPeriod, detailSeg, legacyId, albumHref } from '@/lib/utils';
-import { pageMetadata, absoluteUrl } from '@/lib/seo';
+import Section from '@/components/Section';
+import { getEventBySlug, getEventByOldSlug, getEvent, getAllEvents, getAlbumsForEvent, getUpcomingEvents, getArchivedEvents } from '@/lib/strapi';
+import { getFormattedPeriod, detailSeg, hasEventDetail, legacyId, albumHref } from '@/lib/utils';
+import { pageMetadata, absoluteUrl, eventSummary } from '@/lib/seo';
 import { eventJsonLd, breadcrumbJsonLd } from '@/lib/jsonld';
 import { t, localePath, isLocale } from '@/lib/i18n';
 import { BLUR } from '@/lib/blur';
@@ -56,11 +58,10 @@ export async function generateMetadata({
     return { title: locale === 'en' ? 'Event' : 'Eveniment', robots: { index: false, follow: false } };
   }
 
-  const description = (event.intro || event.content || '').replace(/\s+/g, ' ').trim().slice(0, 160);
   return pageMetadata({
     locale,
     title: event.title,
-    description,
+    description: eventSummary(event, locale),
     path: `/evenimente/${detailSeg(event)}`,
     image: event.largeImg || event.smallImg,
     type: 'article',
@@ -77,7 +78,15 @@ export default async function EventDetail({ params }: { params: Promise<{ lang: 
   if (redirectTo) permanentRedirect(localePath(locale, redirectTo));
 
   const seg = detailSeg(event);
-  const albums = event.documentId ? await getAlbumsForEvent(event.documentId, locale) : [];
+  const [albums, upcoming, past] = await Promise.all([
+    event.documentId ? getAlbumsForEvent(event.documentId, locale) : Promise.resolve([]),
+    getUpcomingEvents(4, locale),
+    getArchivedEvents(8, locale),
+  ]);
+  // Întâi cele care urmează, apoi cele mai recente din arhivă; doar cele care au pagină proprie.
+  const others = [...upcoming, ...past]
+    .filter((e, i, all) => detailSeg(e) !== seg && hasEventDetail(e) && all.findIndex((x) => detailSeg(x) === detailSeg(e)) === i)
+    .slice(0, 3);
   const cover = event.largeImg || event.smallImg;
   const backText = locale === 'en' ? 'Back to events' : 'Înapoi la evenimente';
   const fbText = locale === 'en' ? "See the event's Facebook page" : 'Vezi pagina de Facebook a evenimentului';
@@ -86,7 +95,7 @@ export default async function EventDetail({ params }: { params: Promise<{ lang: 
     <>
       <JsonLd
         data={[
-          eventJsonLd(event),
+          eventJsonLd(event, locale),
           breadcrumbJsonLd([
             { name: dict.nav.home, path: localePath(locale, '/') },
             { name: dict.events.title, path: localePath(locale, '/evenimente') },
@@ -156,6 +165,16 @@ export default async function EventDetail({ params }: { params: Promise<{ lang: 
           </a>
         )}
       </article>
+
+      {others.length > 0 && (
+        <Section title={dict.events.others} className="section--surface">
+          <div className={styles.others}>
+            {others.map((e) => (
+              <EventCard key={e.id} event={e} locale={locale} />
+            ))}
+          </div>
+        </Section>
+      )}
     </>
   );
 }

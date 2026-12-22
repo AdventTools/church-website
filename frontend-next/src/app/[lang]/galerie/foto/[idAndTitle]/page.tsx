@@ -7,7 +7,7 @@ import JsonLd from '@/components/JsonLd';
 import { getAlbumByOldSlug, getAlbumBySlug, getAlbums } from '@/lib/strapi';
 import { pageMetadata } from '@/lib/seo';
 import { breadcrumbJsonLd, imageGalleryJsonLd } from '@/lib/jsonld';
-import { albumHref, detailSeg, eventHref, formatToLocalDate, legacyId, summarize } from '@/lib/utils';
+import { albumHref, detailSeg, eventHref, formatToLocalDate, legacyId } from '@/lib/utils';
 import { t, localePath, isLocale } from '@/lib/i18n';
 import type { Locale, PhotoAlbum } from '@/lib/types';
 import styles from './album.module.scss';
@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return pageMetadata({
     locale,
     title: `${album.title} — ${g.photos}`,
-    description: summarize(album.description || fallback, 160),
+    description: album.description || fallback,
     path: `/galerie/foto/${detailSeg(album)}`,
     image: album.cover ? album.cover.large || album.cover.small : undefined,
   });

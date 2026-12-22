@@ -1,5 +1,5 @@
 import * as SunCalc from 'suncalc';
-import type { Locale } from './types';
+import type { Locale, Program } from './types';
 import { localePath } from './i18n';
 import { site } from '@/config/site';
 
@@ -52,6 +52,35 @@ export const churchWallClock = (date: Date = new Date()): Date => {
   const get = (type: Intl.DateTimeFormatPartTypes): number => Number(parts.find((p) => p.type === type)?.value);
   return new Date(Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute')));
 };
+
+// Zilele din CMS, în ordinea getUTCDay().
+export const WEEK_DAYS = ['Duminica', 'Luni', 'Marti', 'Miercuri', 'Joi', 'Vineri', 'Sambata'];
+
+// Următoarea întâlnire dintr-un program săptămânal, în ora bisericii: „2026-12-26T09:30”.
+export const nextOccurrence = (day: string, time: string): string | undefined => {
+  const dayNumber = WEEK_DAYS.indexOf(day);
+  const m = /^(\d{1,2}):(\d{2})/.exec(time ?? '');
+  if (dayNumber < 0 || !m) return undefined;
+  const now = churchWallClock();
+  const next = new Date(now);
+  next.setUTCDate(now.getUTCDate() + ((dayNumber - now.getUTCDay() + 7) % 7));
+  next.setUTCHours(Number(m[1]), Number(m[2]), 0, 0);
+  if (next.getTime() <= now.getTime()) next.setUTCDate(next.getUTCDate() + 7);
+  return next.toISOString().slice(0, 16);
+};
+
+// Prima oră din fiecare zi cu program, de luni până duminică: „vineri de la 18:00 și sâmbătă de la 09:30”.
+export function meetingDays(programs: Program[], locale: Locale = 'ro'): string {
+  const parts = [1, 2, 3, 4, 5, 6, 0].flatMap((n) => {
+    const times = programs.filter((p) => p.day === WEEK_DAYS[n] && p.time).map((p) => p.time.slice(0, 5)).sort();
+    if (!times.length) return [];
+    // 7 ianuarie 2024 a fost duminică: dă numele zilei în limba paginii.
+    const name = new Date(Date.UTC(2024, 0, 7 + n)).toLocaleDateString(tag(locale), { weekday: 'long', timeZone: 'UTC' });
+    return [locale === 'en' ? `${name}s from ${times[0]}` : `${name} de la ${times[0]}`];
+  });
+  const and = locale === 'en' ? ' and ' : ' și ';
+  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')}${and}${parts[parts.length - 1]}` : (parts[0] ?? '');
+}
 
 // Data următoarei zile date (ex. pentru 6 = următoarea vineri). Sâmbăta se tratează ca vineri.
 // Returned at 12:00 UTC of that calendar day at the church, so the weekday reads the same in any zone.
