@@ -6,7 +6,7 @@
 - feat(seo): **`/llms.txt`**, rezumat pentru asistenții AI alcătuit din CMS (program, întrebări frecvente, evenimente viitoare, proiecte, articole). Titlurile prea lungi pentru Google folosesc numele scurt al bisericii, descrierile se opresc la sfârșit de propoziție (maximum 160 de caractere), iar evenimentele fără text primesc o descriere din dată și loc. Pagina Program spune într-o propoziție zilele, orele și adresa; articolele și evenimentele trimit la altele de același fel. Datele structurate ale programului săptămânal au data următoarei întâlniri. În sitemap: pagina de poze și când galeria e cea veche, prima pagină cu aceeași adresă ca în canonical; „Morning thought” gol nu se mai indexează.
 - fix(seo): `www.` răspundea cu același conținut ca domeniul simplu; acum trimite (301) la adresa din `NEXT_PUBLIC_SITE_URL`.
 - chore(deps): lucide-react 1.95, @types/node 24.19.5; în CMS nodemailer 10.6.11 peste tot (în providerul de e-mail rămăsese 10.2.1).
-- CMS: axios 1.22 for the whole tree (GHSA-6746-99mh-37fc).
+- fix(deps): **axios 1.22 în tot CMS-ul** (GHSA-6746-99mh-37fc); Strapi 5.67 îl cere fix pe 1.20.
 
 ## 2026-12-22
 - fix(deps): **tar 8.1.5 în CMS** (GHSA-mpg7-vg3p-wc3m și celelalte din tar 7): Strapi 5.67 îl cere chiar el, așa că forțarea pe 7.5 din `resolutions` a ieșit; `strapi export` + `strapi import` verificate pe o bază de test, toate tabelele de conținut identice. În limitele permise: terser 5.51.4, fast-uri, hono, semver. Rămân react-router 6 și zod 3, cerute de Strapi 5.67 și `koa-session` 7.0.2 (ultimele versiuni): primul doar în panou, al doilea verifică setările de la pornire, nu date de la vizitatori.
