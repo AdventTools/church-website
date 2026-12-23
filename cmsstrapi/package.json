@@ -30,6 +30,7 @@
     "**/follow-redirects": "^1.16.2",
     "**/cross-spawn": "^7.1.1",
     "**/ws": "^8.23.0",
+    "**/axios": "~1.22.0",
     "**/@strapi/cloud-cli/minimatch": "^11.0.8"
   },
   "author": {
