@@ -2,6 +2,9 @@
 
 > Scris în română.
 
+## 2026-12-24
+- feat(404): **pagină proprie pentru adresele care nu există**, în română și engleză, cu meniul site-ului și legături spre Program, Prima vizită, Evenimente, Blog și Contact. Până acum apărea pagina implicită a Next.js, în engleză. Aceeași pagină apare și la un articol, eveniment sau proiect șters.
+
 ## 2026-12-23
 - feat(seo): **`/llms.txt`**, rezumat pentru asistenții AI alcătuit din CMS (program, întrebări frecvente, evenimente viitoare, proiecte, articole). Titlurile prea lungi pentru Google folosesc numele scurt al bisericii, descrierile se opresc la sfârșit de propoziție (maximum 160 de caractere), iar evenimentele fără text primesc o descriere din dată și loc. Pagina Program spune într-o propoziție zilele, orele și adresa; articolele și evenimentele trimit la altele de același fel. Datele structurate ale programului săptămânal au data următoarei întâlniri. În sitemap: pagina de poze și când galeria e cea veche, prima pagină cu aceeași adresă ca în canonical; „Morning thought” gol nu se mai indexează.
 - fix(seo): `www.` răspundea cu același conținut ca domeniul simplu; acum trimite (301) la adresa din `NEXT_PUBLIC_SITE_URL`.

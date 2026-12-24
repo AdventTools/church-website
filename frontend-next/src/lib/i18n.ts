@@ -182,7 +182,13 @@ type Dict = {
     more: string;
     less: string;
   };
-  notFound: { title: string; text: string; cta: string };
+  notFound: {
+    title: string;
+    text: string;
+    cta: string;
+    suggestions: string;
+    links: { schedule: string; firstVisit: string; events: string; blog: string; contact: string };
+  };
   cookies: { text: string; accept: string; reject: string };
   a11y: { close: string; prevPhoto: string; nextPhoto: string; openPhoto: string; galleryAlt: string };
 };
@@ -390,7 +396,19 @@ const DICT: Record<Locale, Dict> = {
       more: 'Vezi mai multe',
       less: 'Vezi mai puține',
     },
-    notFound: { title: 'Pagina nu a fost găsită', text: 'Ne pare rău, pagina căutată nu există sau a fost mutată.', cta: 'Înapoi acasă' },
+    notFound: {
+      title: 'Pagina nu a fost găsită',
+      text: 'Ne pare rău, pagina căutată nu există sau a fost mutată.',
+      cta: 'Înapoi acasă',
+      suggestions: 'Poate căutați una dintre acestea',
+      links: {
+        schedule: 'Când ne întâlnim, pe zile și ore.',
+        firstVisit: 'La ce să vă așteptați când veniți prima dată.',
+        events: 'Ce urmează la biserică.',
+        blog: 'Articole și noutăți.',
+        contact: 'Adresă, telefon și formular de mesaj.',
+      },
+    },
     cookies: {
       text: 'Folosim cookie-uri doar pentru a înțelege cum este folosit site-ul (statistici anonime). Le activăm numai cu acordul tău.',
       accept: 'Accept',
@@ -606,7 +624,19 @@ const DICT: Record<Locale, Dict> = {
       more: 'See more',
       less: 'Show less',
     },
-    notFound: { title: 'Page not found', text: "Sorry, the page you're looking for doesn't exist or has been moved.", cta: 'Back home' },
+    notFound: {
+      title: 'Page not found',
+      text: "Sorry, the page you're looking for doesn't exist or has been moved.",
+      cta: 'Back home',
+      suggestions: 'You may be looking for one of these',
+      links: {
+        schedule: 'When we meet, by day and time.',
+        firstVisit: 'What to expect when you come for the first time.',
+        events: 'What is coming up at church.',
+        blog: 'Articles and news.',
+        contact: 'Address, phone and contact form.',
+      },
+    },
     cookies: {
       text: 'We use cookies only to understand how the site is used (anonymous statistics). We enable them only with your consent.',
       accept: 'Accept',
