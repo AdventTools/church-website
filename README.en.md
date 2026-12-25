@@ -20,7 +20,8 @@ config file to rebrand.
 ## Features
 
 - **Bilingual by design** — Romanian at the root, English under `/en`, with per-item
-  fallback so content entered in one language still shows in the other. `hreflang`,
+  fallback so content entered in one language still shows in the other. Times, dates, links and
+  images are shared: change them once, in Romanian, and both languages follow. `hreflang`,
   localized Open Graph, bilingual sitemap.
 - **Everything editable from the CMS** — pages, events, projects, blog, beliefs, gallery,
   program/schedule, contact info, brand colors, SMTP — all Strapi single/collection types.

@@ -20,7 +20,8 @@ singur fișier de configurare pentru rebranding.
 ## Funcționalități
 
 - **Bilingv din construcție** — româna la rădăcină, engleza sub `/en`, cu fallback per element
-  (conținutul introdus într-o limbă apare și în cealaltă). `hreflang`, Open Graph localizat,
+  (conținutul introdus într-o limbă apare și în cealaltă). Ora, data, linkurile și pozele sunt
+  comune: se schimbă o dată, în română, și apar în ambele limbi. `hreflang`, Open Graph localizat,
   sitemap bilingv.
 - **Totul editabil din CMS** — pagini, evenimente, proiecte, blog, „ce credem", galerie,
   program, date de contact, culori de brand, SMTP — toate ca tipuri de conținut Strapi.

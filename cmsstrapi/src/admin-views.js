@@ -211,9 +211,9 @@ const COMPONENTS = {
       name: ['Titlul secțiunii', 'Ex. „Corul bisericii”, „Galerie foto”, „Filmări”.'],
       description: ['Descriere (opțional)', 'Câteva cuvinte despre secțiune.'],
       peopleLabel: ['Eticheta persoanelor (opțional)', 'Ex. „Dirijori de-a lungul timpului”, „Echipă”, „Voluntari”.'],
-      conductors: ['Persoane (opțional)', 'Lista de nume (ex. dirijori, echipă).'],
-      videos: ['Videouri (opțional)', 'Clipuri YouTube ale secțiunii.'],
-      images: ['Galerie foto (opțional)', 'Fotografii pentru această secțiune.'],
+      conductors: ['Persoane (opțional)', 'Lista de nume (ex. dirijori, echipă). Se completează pe versiunea în română; engleza o preia.'],
+      videos: ['Videouri (opțional)', 'Clipuri YouTube ale secțiunii. Se aleg pe versiunea în română; engleza le preia.'],
+      images: ['Galerie foto (opțional)', 'Fotografii pentru această secțiune. Se aleg pe versiunea în română; engleza le preia.'],
     },
   },
   'project.video': {

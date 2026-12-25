@@ -283,6 +283,7 @@ const seedHomeValues = require('./seed/home-values');
 const seedBeliefs = require('./seed/beliefs');
 const seedGalleryTopics = require('./seed/gallery-topics');
 const { registerInvitationEmails } = require('./invitations');
+const { alignSharedFields, hideOtherLocalesWithDefault } = require('./shared-content');
 
 // E-mailurile de SISTEM ale Strapi (resetare parolă, invitații de administrator) folosesc
 // ACELEAȘI setări ca formularul de contact — cele din CMS („E-mail (SMTP)"), nu o a doua
@@ -323,6 +324,7 @@ module.exports = {
   async bootstrap({ strapi }) {
     useCmsSmtpForSystemEmails(strapi);
     registerInvitationEmails(strapi);
+    hideOtherLocalesWithDefault(strapi);
     await ensureRomanianDefault(strapi);
     await grantPublicRead(strapi);
     await configureContentRoles(strapi);
@@ -336,6 +338,7 @@ module.exports = {
     await seedHomeValues(strapi);
     await seedBeliefs(strapi);
     await seedGalleryTopics(strapi);
+    await alignSharedFields(strapi);
     await configureDelegateRoles(strapi);
   },
 };

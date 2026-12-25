@@ -12,6 +12,7 @@ import type {
   FirstVisit,
   Donation,
   Project,
+  Ensemble,
   Article,
   Beliefs,
   Locale,
@@ -343,6 +344,14 @@ function buildEvent(id: number, a: any, documentId?: string): ChurchEvent {
   };
 }
 
+// Versiunea română a unui rând în altă limbă (cu `localizations` populat); null dacă rândul e deja în română.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function roVersion(a: any): any {
+  if (a.locale === 'ro') return null;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (a.localizations?.data ?? []).find((l: any) => l.attributes?.locale === 'ro')?.attributes ?? null;
+}
+
 // Extrage id-ul YouTube dintr-un URL (watch?v=, youtu.be/, embed/).
 function ytId(url: string): string {
   const m = url.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
@@ -350,30 +359,53 @@ function ytId(url: string): string {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+function buildEnsembles(list: any[] | undefined): Ensemble[] {
+  return (list ?? []).map((e) => ({
+    name: e.name ?? '',
+    description: e.description ?? undefined,
+    peopleLabel: e.peopleLabel ?? undefined,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    conductors: (e.conductors ?? []).map((c: any) => c.name ?? '').filter(Boolean),
+    videos: (e.videos ?? [])
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      .map((v: any) => ({ id: ytId(v.url ?? ''), title: v.title ?? undefined }))
+      .filter((v: { id: string }) => v.id),
+    images: mapImages(e.images?.data ?? [], e.name ?? ''),
+  }));
+}
+
+// Secțiunile unui proiect au texte pe limbi, dar persoanele, videourile și pozele sunt aceleași:
+// se iau din română, iar engleza dă doar textele. Perechea se recunoaște după conținutul comun,
+// apoi după poziție; o secțiune încă netradusă apare în română.
+function shareEnsembles(own: Ensemble[], source: Ensemble[]): Ensemble[] {
+  const keys = (e: Ensemble) => [e.name, ...e.conductors, ...e.videos.map((v) => v.id), ...e.images.map((i) => String(i.id))];
+  const free = new Set(own);
+  const pairs = source.map((s) => {
+    const wanted = new Set(keys(s));
+    const match = [...free].find((o) => keys(o).some((k) => wanted.has(k)));
+    if (match) free.delete(match);
+    return match;
+  });
+  return source.map((s, i) => {
+    const text = pairs[i] ?? (free.has(own[i]) ? own[i] : undefined);
+    if (!text) return s;
+    return {
+      ...text,
+      conductors: s.conductors,
+      videos: s.videos.map((v) => ({ ...v, title: text.videos.find((t) => t.id === v.id)?.title ?? v.title })),
+      images: s.images.map((img) => ({ ...img, alt: img.alt === s.name ? text.name : img.alt })),
+    };
+  });
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function buildProject(id: number, a: any): Project {
   const cover = a.cover?.data?.attributes;
   const large = cover?.formats?.large ?? cover;
   const locz = (a.localizations?.data ?? [])[0];
-  const ensembles = (
-    (a.ensembles ?? []) as {
-      name?: string;
-      description?: string;
-      peopleLabel?: string;
-      conductors?: { name?: string }[];
-      videos?: { url?: string; title?: string }[];
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      images?: { data?: any[] };
-    }[]
-  ).map((e) => ({
-    name: e.name ?? '',
-    description: e.description ?? undefined,
-    peopleLabel: e.peopleLabel ?? undefined,
-    conductors: (e.conductors ?? []).map((c) => c.name ?? '').filter(Boolean),
-    videos: (e.videos ?? [])
-      .map((v) => ({ id: ytId(v.url ?? ''), title: v.title ?? undefined }))
-      .filter((v) => v.id),
-    images: mapImages(e.images?.data ?? [], e.name ?? ''),
-  }));
+  const own = buildEnsembles(a.ensembles);
+  const ro = roVersion(a);
+  const ensembles = ro?.ensembles ? shareEnsembles(own, buildEnsembles(ro.ensembles)) : own;
   return {
     ensembles,
     id,
@@ -525,9 +557,12 @@ export async function getProjects(locale?: Locale): Promise<Project[]> {
   return rows.map((e) => buildProject(e.id, e.attributes)).sort((a, b) => a.id - b.id);
 }
 
+const ENSEMBLES_POPULATE = { ensembles: { populate: ['conductors', 'videos', 'images'] } };
+const PROJECT_POPULATE = { cover: true, localizations: { populate: ENSEMBLES_POPULATE }, ...ENSEMBLES_POPULATE };
+
 export async function getProject(id: string): Promise<Project | null> {
   const query = qs.stringify(
-    { populate: { cover: true, localizations: true, ensembles: { populate: ['conductors', 'videos', 'images'] } } },
+    { populate: PROJECT_POPULATE },
     { encodeValuesOnly: true },
   );
   const res = await api<{ data: StrapiEntry | null }>(`/projects/${id}?${query}`);
@@ -536,11 +571,7 @@ export async function getProject(id: string): Promise<Project | null> {
 }
 
 export async function getProjectBySlug(slug: string, locale?: Locale): Promise<Project | null> {
-  const row = await firstBySlug('projects', slug, locale, {
-    cover: true,
-    localizations: true,
-    ensembles: { populate: ['conductors', 'videos', 'images'] },
-  });
+  const row = await firstBySlug('projects', slug, locale, PROJECT_POPULATE);
   return row ? buildProject(row.id, row.attributes) : null;
 }
 
@@ -661,12 +692,11 @@ function buildTopic(field: any, locale?: Locale): GalleryTopic | null {
 }
 
 // Strapi 5 ține orice relație pe limbă (ignoră `localized: false`), deci tema și evenimentul se
-// aleg o singură dată, pe versiunea RO; versiunea EN le preia de acolo dacă nu le are proprii.
+// aleg o singură dată, pe versiunea RO; versiunea EN le preia mereu de acolo. Altfel, o temă schimbată
+// în română ar rămâne cea veche în engleză.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function sharedRelation(a: any, field: string): any {
-  if (a[field]?.data) return a[field];
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return (a.localizations?.data ?? []).map((l: any) => l.attributes?.[field]).find((r: any) => r?.data) ?? null;
+  return (roVersion(a) ?? a)[field] ?? null;
 }
 
 function buildAlbum(e: StrapiEntry, locale?: Locale): PhotoAlbum {

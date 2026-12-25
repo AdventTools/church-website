@@ -2,6 +2,9 @@
 
 > Scris în română.
 
+## 2026-12-25
+- fix(i18n): **ce e comun limbilor nu mai rămâne diferit între română și engleză**. La pornire, CMS-ul aliniază după română orice oră, zi, dată, link sau poză care a rămas alta în engleză (Strapi până la 5.61 ducea schimbarea doar în ciorna celeilalte limbi, nu și în versiunea publicată). Un program, un eveniment sau un articol ascuns ori șters în română dispare și din engleză (traducerea rămâne ciornă). Persoanele, videourile și pozele din secțiunile proiectelor, tema și evenimentul albumelor se iau mereu din română; numele pastorului e un singur câmp pentru ambele limbi.
+
 ## 2026-12-24
 - feat(404): **pagină proprie pentru adresele care nu există**, în română și engleză, cu meniul site-ului și legături spre Program, Prima vizită, Evenimente, Blog și Contact. Până acum apărea pagina implicită a Next.js, în engleză. Aceeași pagină apare și la un articol, eveniment sau proiect șters.
 
